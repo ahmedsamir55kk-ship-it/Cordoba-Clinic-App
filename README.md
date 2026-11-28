@@ -1,2 +1,1 @@
-# Cordoba-Clinic-App
-تطبيق حسابات عيادة قرطبة PWA للعمل مباشرة على الهاتف
+index.html

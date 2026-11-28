@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>حسابات العيادة</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root{--p:#0f766e;--pd:#115e59;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--in:#059669;--inb:#ecfdf5;--ex:#dc2626;--exb:#fef2f2;--ac:#0284c7;--r:14px}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}
+    body{background:var(--bg);color:var(--t);padding-bottom:78px;min-height:100vh}
+    .top{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+    .top h1{font-size:18px;font-weight:700}
+    .top p{font-size:12px;opacity:.85;margin-top:2px}
+    .wrap{padding:12px;max-width:640px;margin:0 auto}
+    .card{background:var(--c);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--b);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    .title{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .pill{flex:1;min-width:85px;padding:9px 8px;border:1.5px solid var(--b);background:#fff;border-radius:10px;font-size:13px;font-weight:600;color:var(--m);cursor:pointer;text-align:center}
+    .pill.active{background:var(--p);color:#fff;border-color:var(--p)}
+    .pill.in.active{background:var(--in);border-color:var(--in)}
+    .pill.ex.active{background:var(--ex);border-color:var(--ex)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    label{display:block;font-size:12px;font-weight:600;color:var(--m);margin-bottom:4px}
+    input,select{width:100%;padding:10px;border:1.5px solid var(--b);border-radius:10px;font-size:14px;background:#f8fafc;color:var(--t);outline:none}
+    input:focus,select:focus{border-color:var(--p);background:#fff}
+    .btn{width:100%;padding:12px;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:var(--p);margin-top:8px}
+    .btn:active{opacity:.9;transform:scale(.99)}
+    .btn-in{background:var(--in)}.btn-ex{background:var(--ex)}.btn-wa{background:#16a34a}.btn-sec{background:#475569}
+    .btn-sm{padding:8px 10px;font-size:12px;margin-top:0;width:auto}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .chip{padding:8px 11px;border-radius:9px;border:1.5px solid var(--b);background:#f8fafc;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--t)}
+    .chip.active{background:var(--exb);border-color:var(--ex);color:var(--ex)}
+    .helper{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px;border-radius:10px;font-size:12.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .kpi{padding:10px;border-radius:11px;text-align:center}
+    .kpi .k{font-size:11px;color:var(--m);font-weight:600}
+    .kpi .v{font-size:15px;font-weight:800;margin-top:3px}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--b);font-size:13.5px}
+    .row:last-child{border-bottom:none}
+    .badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;background:#e2e8f0;color:#334155}
+    .b-in{background:var(--inb);color:var(--in)}.b-ex{background:var(--exb);color:var(--ex)}
+    .del{background:var(--exb);color:var(--ex);border:none;padding:5px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+    .nav button{flex:1;border:none;background:none;padding:10px 4px;font-size:11.5px;font-weight:700;color:var(--m);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .nav button.active{color:var(--p)}
+    .nav span{font-size:18px}
+    .page{display:none}.page.active{display:block}
+    .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;z-index:99;display:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--b)}
+    th{color:var(--m);font-weight:700}
+    .empty{text-align:center;color:var(--m);padding:24px 10px;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>🏥 حسابات العيادة</h1>
+    <p>إيليت مون • ريفر مون • إيزيس</p>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <div class="wrap">
+    <!-- صفحة التسجيل -->
+    <div id="p-add" class="page active">
+      <div class="card">
+        <div class="title">1️⃣ اختر الفرع والتاريخ</div>
+        <div class="pills" id="add-branch">
+          <button class="pill active" data-v="elite">إيليت مون</button>
+          <button class="pill" data-v="river">ريفر مون</button>
+          <button class="pill" data-v="isis">إيزيس</button>
+        </div>
+        <label>التاريخ</label>
+        <input type="date" id="add-date" />
+      </div>
+
+      <div class="card">
+        <div class="title">2️⃣ نوع الحركة</div>
+        <div class="pills" id="add-type">
+          <button class="pill in active" data-v="income">➕ الدخل (الإيرادات)</button>
+          <button class="pill ex" data-v="expense">➖ المصاريف</button>
+        </div>
+
+        <!-- فورم الدخل -->
+        <div id="box-income">
+          <div class="grid2" style="margin-bottom:10px">
+            <div><label>💵 دولار كاش ($)</label><input type="number" step="any" min="0" id="in-usd" placeholder="0" /></div>
+            <div><label>💶 يورو كاش (€)</label><input type="number" step="any" min="0" id="in-eur" placeholder="0" /></div>
+            <div><label>💷 جنيه كاش (ج.م)</label><input type="number" step="any" min="0" id="in-egp" placeholder="0" /></div>
+            <div><label>💳 فيزا (ج.م)</label><input type="number" step="any" min="0" id="in-visa" placeholder="0" /></div>
+          </div>
+          <label>ملاحظة / اسم المريض (اختياري)</label>
+          <input type="text" id="in-note" placeholder="مثال: كشف / تقفيل اليومية" />
+          <button class="btn btn-in" onclick="saveIncome()">حفظ الدخل ✔</button>
+        </div>
+
+        <!-- فورم المصاريف -->
+        <div id="box-expense" style="display:none">
+          <label>بند المصروف</label>
+          <div class="chips" id="ex-cats">
+            <button class="chip active" data-v="أدوية">💊 أدوية</button>
+            <button class="chip" data-v="مستلزمات">🩹 مستلزمات</button>
+            <button class="chip" data-v="أشعة">🩻 أشعة</button>
+            <button class="chip" data-v="تحاليل">🧪 تحاليل</button>
+            <button class="chip" data-v="راتب تمريض">👩‍⚕️ راتب تمريض</button>
+            <button class="chip" data-v="راتب دكتور">👨‍⚕️ راتب دكتور</button>
+            <button class="chip" data-v="نسبة 5% للطبيب">📊 نسبة 5% للطبيب</button>
+          </div>
+          <div id="pct-helper" class="helper" style="display:none">
+            <span>حساب 5% من دخل اليوم للفرع:</span>
+            <button class="btn btn-sm" style="background:var(--ac)" onclick="calc5Pct()">احسب تلقائياً</button>
+          </div>
+          <div class="grid2" style="margin-bottom:10px">
+            <div><label>المبلغ</label><input type="number" step="any" min="0" id="ex-amt" placeholder="0" /></div>
+            <div><label>العملة</label>
+              <select id="ex-cur">
+                <option value="EGP">جنيه (ج.م)</option>
+                <option value="USD">دولار ($)</option>
+                <option value="EUR">يورو (€)</option>
+              </select>
+            </div>
+          </div>
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="ex-note" placeholder="اسم الطبيب / تفاصيل الفاتورة" />
+          <button class="btn btn-ex" onclick="saveExpense()">حفظ المصروف ✔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة التقارير -->
+    <div id="p-rep" class="page">
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <label>الفرع</label>
+            <select id="f-branch" onchange="renderReports()">
+              <option value="all">كل الفروع (3)</option>
+              <option value="elite">إيليت مون</option>
+              <option value="river">ريفر مون</option>
+              <option value="isis">إيزيس</option>
+            </select>
+          </div>
+          <div>
+            <label>الفترة</label>
+            <select id="f-period" onchange="toggleCustomDate();renderReports()">
+              <option value="today">اليوم</option>
+              <option value="yesterday">أمس</option>
+              <option value="month">هذا الشهر</option>
+              <option value="all">كل الفترات</option>
+              <option value="custom">يوم محدد</option>
+            </select>
+          </div>
+        </div>
+        <div id="custom-date-box" style="display:none;margin-top:8px">
+          <input type="date" id="f-date" onchange="renderReports()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid3">
+          <div class="kpi" style="background:var(--inb)"><div class="k">إجمالي الدخل</div><div class="v" style="color:var(--in)" id="k-in">0</div></div>
+          <div class="kpi" style="background:var(--exb)"><div class="k">المصاريف</div><div class="v" style="color:var(--ex)" id="k-ex">0</div></div>
+          <div class="kpi" style="background:#eff6ff"><div class="k">الصافي (ج.م)</div><div class="v" style="color:var(--ac)" id="k-net">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">💰 تفصيل الدخل</div>
+        <div id="rep-in"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">🧾 تفصيل المصاريف</div>
+        <div id="rep-ex"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">🏢 مقارنة الفروع (بالجنيه)</div>
+        <table>
+          <thead><tr><th>الفرع</th><th>الدخل</th><th>المصاريف</th><th>الصافي</th></tr></thead>
+          <tbody id="rep-comp"></tbody>
+        </table>
+      </div>
+
+      <div class="grid2">
+        <button class="btn btn-wa" onclick="shareWA()">📲 إرسال واتساب</button>
+        <button class="btn btn-sec" onclick="exportCSV()">📊 تصدير Excel</button>
+      </div>
+    </div>
+
+    <!-- صفحة السجل -->
+    <div id="p-log" class="page">
+      <div class="card">
+        <div class="grid2">
+          <select id="l-branch" onchange="renderLog()">
+            <option value="all">كل الفروع</option>
+            <option value="elite">إيليت مون</option>
+            <option value="river">ريفر مون</option>
+            <option value="isis">إيزيس</option>
+          </select>
+          <select id="l-type" onchange="renderLog()">
+            <option value="all">دخل + مصاريف</option>
+            <option value="income">الدخل فقط</option>
+            <option value="expense">المصاريف فقط</option>
+          </select>
+        </div>
+      </div>
+      <div id="log-list"></div>
+    </div>
+
+    <!-- صفحة الإعدادات -->
+    <div id="p-set" class="page">
+      <div class="card">
+        <div class="title">💱 أسعار الصرف (لحساب الإجمالي بالجنيه)</div>
+        <div class="grid2">
+          <div><label>سعر الدولار (ج.م)</label><input type="number" step="any" id="r-usd" /></div>
+          <div><label>سعر اليورو (ج.م)</label><input type="number" step="any" id="r-eur" /></div>
+        </div>
+        <button class="btn" onclick="saveRates()">حفظ أسعار الصرف</button>
+      </div>
+
+      <div class="card">
+        <div class="title">💾 النسخ الاحتياطي للبيانات</div>
+        <button class="btn btn-sec" onclick="backupJSON()">⬇ تحميل نسخة احتياطية (JSON)</button>
+        <label style="margin-top:12px">⬆ استعادة نسخة احتياطية:</label>
+        <input type="file" accept=".json" onchange="restoreJSON(event)" />
+        <button class="btn btn-ex" style="margin-top:16px" onclick="clearAll()">🗑 مسح كل البيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="go('add',this)"><span>➕</span>تسجيل</button>
+    <button onclick="go('rep',this)"><span>📊</span>التقارير</button>
+    <button onclick="go('log',this)"><span>📋</span>السجل</button>
+    <button onclick="go('set',this)"><span>⚙️</span>الإعدادات</button>
+  </nav>
+
+  <script>
+    const BRANCHES={elite:'إيليت مون',river:'ريفر مون',isis:'إيزيس'};
+    const IN_LABELS={usd:'دولار كاش',eur:'يورو كاش',egp:'جنيه كاش',visa:'فيزا'};
+    const EX_CATS=['أدوية','مستلزمات','أشعة','تحاليل','راتب تمريض','راتب دكتور','نسبة 5% للطبيب'];
+    const SYM={EGP:'ج.م',USD:'$',EUR:'€'};
+
+    let entries=JSON.parse(localStorage.getItem('clinic_entries_v1')||'[]');
+    let rates=JSON.parse(localStorage.getItem('clinic_rates_v1')||'{"USD":50,"EUR":54}');
+    let curBranch='elite', curType='income', curExCat='أدوية';
+
+    const todayStr=()=>new Date().toLocaleDateString('en-CA');
+    document.getElementById('add-date').value=todayStr();
+    document.getElementById('f-date').value=todayStr();
+    document.getElementById('r-usd').value=rates.USD;
+    document.getElementById('r-eur').value=rates.EUR;
+
+    function toast(msg){
+      const t=document.getElementById('toast');
+      t.textContent=msg;t.style.display='block';
+      setTimeout(()=>t.style.display='none',2200);
+    }
+
+    function saveData(){localStorage.setItem('clinic_entries_v1',JSON.stringify(entries));}
+    function toEGP(amt,cur){return cur==='USD'?amt*rates.USD:cur==='EUR'?amt*rates.EUR:amt;}
+    function fmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});}
+
+    document.querySelectorAll('#add-branch .pill').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('#add-branch .pill').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');curBranch=b.dataset.v;
+    });
+
+    document.querySelectorAll('#add-type .pill').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('#add-type .pill').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');curType=b.dataset.v;
+      document.getElementById('box-income').style.display=curType==='income'?'block':'none';
+      document.getElementById('box-expense').style.display=curType==='expense'?'block':'none';
+    });
+
+    document.querySelectorAll('#ex-cats .chip').forEach(c=>c.onclick=()=>{
+      document.querySelectorAll('#ex-cats .chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');curExCat=c.dataset.v;
+      document.getElementById('pct-helper').style.display=curExCat==='نسبة 5% للطبيب'?'flex':'none';
+    });
+
+    function saveIncome(){
+      const date=document.getElementById('add-date').value||todayStr();
+      const note=document.getElementById('in-note').value.trim();
+      const items=[
+        {id:'in-usd',cat:'دولار كاش',cur:'USD'},
+        {id:'in-eur',cat:'يورو كاش',cur:'EUR'},
+        {id:'in-egp',cat:'جنيه كاش',cur:'EGP'},
+        {id:'in-visa',cat:'فيزا',cur:'EGP'}
+      ];
+      let added=0;
+      items.forEach(it=>{
+        const v=parseFloat(document.getElementById(it.id).value);
+        if(v>0){
+          entries.unshift({id:Date.now()+Math.random(),type:'income',branch:curBranch,date,cat:it.cat,cur:it.cur,amt:v,note});
+          document.getElementById(it.id).value='';
+          added++;
+        }
+      });
+      if(!added)return toast('أدخل مبلغ في خانة واحدة على الأقل');
+      document.getElementById('in-note').value='';
+      saveData();toast('تم حفظ الدخل بنجاح ✅');
+    }
+
+    function calc5Pct(){
+      const date=document.getElementById('add-date').value||todayStr();
+      const total=entries.filter(e=>e.type==='income'&&e.branch===curBranch&&e.date===date)
+        .reduce((s,e)=>s+toEGP(e.amt,e.cur),0);
+      if(total<=0)return toast('لا يوجد دخل مسجل لهذا الفرع في هذا اليوم');
+      document.getElementById('ex-amt').value=(total*0.05).toFixed(2);
+      document.getElementById('ex-cur').value='EGP';
+      toast('تم حساب 5% من ('+fmt(total)+' ج.م)');
+    }
+
+    function saveExpense(){
+      const date=document.getElementById('add-date').value||todayStr();
+      const amt=parseFloat(document.getElementById('ex-amt').value);
+      const cur=document.getElementById('ex-cur').value;
+      const note=document.getElementById('ex-note').value.trim();
+      if(!(amt>0))return toast('أدخل مبلغ المصروف');
+      entries.unshift({id:Date.now()+Math.random(),type:'expense',branch:curBranch,date,cat:curExCat,cur,amt,note});
+      document.getElementById('ex-amt').value='';
+      document.getElementById('ex-note').value='';
+      saveData();toast('تم حفظ المصروف بنجاح ✅');
+    }
+
+    function go(p,btn){
+      document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+      document.getElementById('p-'+p).classList.add('active');
+      btn.classList.add('active');
+      if(p==='rep')renderReports();
+      if(p==='log')renderLog();
+    }
+
+    function toggleCustomDate(){
+      document.getElementById('custom-date-box').style.display=
+        document.getElementById('f-period').value==='custom'?'block':'none';
+    }
+
+    function filterEntries(){
+      const br=document.getElementById('f-branch').value;
+      const per=document.getElementById('f-period').value;
+      const t=todayStr();
+      const yDate=new Date();yDate.setDate(yDate.getDate()-1);
+      const y=yDate.toLocaleDateString('en-CA');
+      const m=t.slice(0,7);
+      const c=document.getElementById('f-date').value;
+      return entries.filter(e=>{
+        if(br!=='all'&&e.branch!==br)return false;
+        if(per==='today')return e.date===t;
+        if(per==='yesterday')return e.date===y;
+        if(per==='month')return e.date.startsWith(m);
+        if(per==='custom')return e.date===c;
+        return true;
+      });
+    }
+
+    function renderReports(){
+      const list=filterEntries();
+      const inSums={'دولار كاش':0,'يورو كاش':0,'جنيه كاش':0,'فيزا':0};
+      const exSums={};EX_CATS.forEach(c=>exSums[c]=0);
+      let totIn=0,totEx=0;
+
+      list.forEach(e=>{
+        const egp=toEGP(e.amt,e.cur);
+        if(e.type==='income'){
+          totIn+=egp;
+          if(inSums[e.cat]!==undefined)inSums[e.cat]+=e.amt;
+        }else{
+          totEx+=egp;
+          exSums[e.cat]=(exSums[e.cat]||0)+egp;
+        }
+      });
+
+      document.getElementById('k-in').textContent=fmt(totIn);
+      document.getElementById('k-ex').textContent=fmt(totEx);
+      document.getElementById('k-net').textContent=fmt(totIn-totEx);
+
+      document.getElementById('rep-in').innerHTML=`
+        <div class="row"><span>💵 دولار كاش</span><b>$${fmt(inSums['دولار كاش'])}</b></div>
+        <div class="row"><span>💶 يورو كاش</span><b>€${fmt(inSums['يورو كاش'])}</b></div>
+        <div class="row"><span>💷 جنيه كاش</span><b>${fmt(inSums['جنيه كاش'])} ج.م</b></div>
+        <div class="row"><span>💳 فيزا</span><b>${fmt(inSums['فيزا'])} ج.م</b></div>`;
+
+      document.getElementById('rep-ex').innerHTML=EX_CATS.map(c=>
+        `<div class="row"><span>${c}</span><b>${fmt(exSums[c])} ج.م</b></div>`
+      ).join('');
+
+      const per=document.getElementById('f-period').value;
+      const oldBr=document.getElementById('f-branch').value;
+      document.getElementById('f-branch').value='all';
+      const allPer=filterEntries();
+      document.getElementById('f-branch').value=oldBr;
+
+      document.getElementById('rep-comp').innerHTML=Object.keys(BRANCHES).map(k=>{
+        const bList=allPer.filter(e=>e.branch===k);
+        const bi=bList.filter(e=>e.type==='income').reduce((s,e)=>s+toEGP(e.amt,e.cur),0);
+        const be=bList.filter(e=>e.type==='expense').reduce((s,e)=>s+toEGP(e.amt,e.cur),0);
+        return `<tr><td><b>${BRANCHES[k]}</b></td><td style="color:var(--in)">${fmt(bi)}</td><td style="color:var(--ex)">${fmt(be)}</td><td><b>${fmt(bi-be)}</b></td></tr>`;
+      }).join('');
+    }
+
+    function renderLog(){
+      const br=document.getElementById('l-branch').value;
+      const tp=document.getElementById('l-type').value;
+      const list=entries.filter(e=>(br==='all'||e.branch===br)&&(tp==='all'||e.type===tp));
+      const box=document.getElementById('log-list');
+      if(!list.length){box.innerHTML='<div class="card empty">لا توجد حركات مسجلة بعد</div>';return;}
+      box.innerHTML=list.slice(0,100).map(e=>`
+        <div class="card" style="padding:11px 14px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <span class="badge">${BRANCHES[e.branch]}</span>
+              <span class="badge ${e.type==='income'?'b-in':'b-ex'}">${e.cat}</span>
+            </div>
+            <button class="del" onclick="delEntry(${e.id})">حذف</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <span style="font-size:12px;color:var(--m)">📅 ${e.date} ${e.note?'• '+e.note:''}</span>
+            <b style="font-size:15px;color:${e.type==='income'?'var(--in)':'var(--ex)'}">${fmt(e.amt)} ${SYM[e.cur]}</b>
+          </div>
+        </div>`).join('');
+    }
+
+    function delEntry(id){
+      if(!confirm('حذف هذه العملية؟'))return;
+      entries=entries.filter(e=>e.id!==id);
+      saveData();renderLog();toast('تم الحذف');
+    }
+
+    function shareWA(){
+      const brSel=document.getElementById('f-branch');
+      const perSel=document.getElementById('f-period');
+      const txt=`🏥 *تقرير حسابات العيادة*
+📍 الفرع: ${brSel.options[brSel.selectedIndex].text}
+📅 الفترة: ${perSel.options[perSel.selectedIndex].text}
+━━━━━━━━━━━━━━
+💰 إجمالي الدخل: ${document.getElementById('k-in').textContent} ج.م
+🧾 إجمالي المصاريف: ${document.getElementById('k-ex').textContent} ج.م
+✅ *الصافي: ${document.getElementById('k-net').textContent} ج.م*`;
+      window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+    }
+
+    function exportCSV(){
+      const list=filterEntries();
+      if(!list.length)return toast('لا توجد بيانات للتصدير');
+      let csv='\uFEFFالتاريخ,الفرع,النوع,البند,المبلغ,العملة,المعادل بالجنيه,ملاحظة\n';
+      list.forEach(e=>{
+        csv+=`${e.date},${BRANCHES[e.branch]},${e.type==='income'?'دخل':'مصروف'},${e.cat},${e.amt},${e.cur},${toEGP(e.amt,e.cur)},"${(e.note||'').replace(/"/g,'""')}"\n`;
+      });
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      a.download=`clinic_${todayStr()}.csv`;a.click();
+    }
+
+    function saveRates(){
+      const u=parseFloat(document.getElementById('r-usd').value);
+      const e=parseFloat(document.getElementById('r-eur').value);
+      if(!(u>0&&e>0))return toast('أدخل أسعار صحيحة');
+      rates={USD:u,EUR:e};
+      localStorage.setItem('clinic_rates_v1',JSON.stringify(rates));
+      toast('تم تحديث أسعار الصرف ✅');
+    }
+
+    function backupJSON(){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({entries,rates})],{type:'application/json'}));
+      a.download=`clinic_backup_${todayStr()}.json`;a.click();
+    }
+
+    function restoreJSON(ev){
+      const f=ev.target.files[0];if(!f)return;
+      const r=new FileReader();
+      r.onload=()=>{
+        try{
+          const d=JSON.parse(r.result);
+          if(Array.isArray(d.entries)){entries=d.entries;saveData();}
+          if(d.rates){rates=d.rates;localStorage.setItem('clinic_rates_v1',JSON.stringify(rates));}
+          toast('تم استعادة البيانات بنجاح ✅');
+        }catch{toast('ملف غير صالح');}
+      };
+      r.readAsText(f);
+    }
+
+    function clearAll(){
+      if(!confirm('هل أنت متأكد من مسح كل الحسابات نهائياً؟'))return;
+      entries=[];saveData();toast('تم مسح البيانات');
+    }
+
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+  </script>
+</body>
+</html>
